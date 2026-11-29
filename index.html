@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meus projetos – Downloads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f2fa; --card:#ffffff; --ink:#1d1a2f; --muted:#615d7a;
+  --line:#dcd9ee; --accent:#6a3df0; --accent-ink:#ffffff; --soft:#ebe6ff;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14111f; --card:#1d1930; --ink:#efecfb; --muted:#a29dbf;
+    --line:#332e50; --accent:#9b7bff; --accent-ink:#14111f; --soft:#2a2347;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  line-height:1.5; padding:clamp(16px,4vw,40px);
+}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-size:clamp(2rem,6vw,3.4rem);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:0 0 10px}
+.lead{color:var(--muted);max-width:52ch;margin:0 0 28px;font-size:1.05rem}
+.search{
+  width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;
+  background:var(--card);color:var(--ink);font:inherit;margin-bottom:28px;
+}
+.search:focus{outline:3px solid var(--soft);border-color:var(--accent)}
+section{margin-bottom:34px}
+h2{font-size:1.25rem;font-weight:600;margin:0 0 4px}
+.desc{color:var(--muted);margin:0 0 12px;font-size:.95rem}
+.files{border:1.5px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.file{
+  display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:center;
+  padding:14px 16px;border-top:1px solid var(--line);
+}
+.file:first-child{border-top:0}
+.name{font-weight:600}
+.meta{color:var(--muted);font-size:.88rem}
+.btn{
+  display:inline-block;padding:9px 16px;border-radius:8px;text-decoration:none;
+  background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:.92rem;white-space:nowrap;
+}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible{outline:3px solid var(--soft);outline-offset:2px}
+.btn.off{background:var(--soft);color:var(--muted);pointer-events:none}
+.empty{display:none;color:var(--muted);padding:8px 2px}
+footer{color:var(--muted);font-size:.85rem;margin-top:10px}
+@media (max-width:520px){.file{grid-template-columns:1fr}.btn{text-align:center}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Meus projetos</h1>
+  <p class="lead">Escolha o arquivo e toque em Baixar.</p>
+  <input id="q" class="search" type="search" placeholder="Buscar projeto ou arquivo" aria-label="Buscar projeto ou arquivo">
+  <div id="app"></div>
+  <p id="empty" class="empty">Nenhum arquivo encontrado para essa busca.</p>
+  <footer>Se um botão estiver cinza, o arquivo ainda não foi publicado.</footer>
+</div>
+
+<script>
+/* ============================================================
+   EDITE AQUI: troque os links "" pelos links dos seus arquivos.
+   - Google Drive: botão direito no arquivo > Compartilhar > "Qualquer pessoa com o link" > Copiar link
+   - GitHub: link do arquivo em Releases
+   Link vazio ("") = botão cinza "Em breve".
+   ============================================================ */
+const PROJETOS = [
+  { titulo: "Projeto 1", descricao: "", arquivos: [ { nome: "Arquivo", info: "", url: "" } ] },
+  { titulo: "Projeto 2", descricao: "", arquivos: [ { nome: "Arquivo", info: "", url: "" } ] },
+  { titulo: "Projeto 3", descricao: "", arquivos: [ { nome: "Arquivo", info: "", url: "" } ] },
+  { titulo: "Projeto 4", descricao: "", arquivos: [ { nome: "Arquivo", info: "", url: "" } ] },
+  { titulo: "Projeto 5", descricao: "", arquivos: [ { nome: "Arquivo", info: "", url: "" } ] }
+];
+
+const app = document.getElementById("app");
+const empty = document.getElementById("empty");
+const q = document.getElementById("q");
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function render(filtro){
+  const t = (filtro||"").trim().toLowerCase();
+  let total = 0;
+  app.innerHTML = PROJETOS.map(p=>{
+    const lista = p.arquivos.filter(a=>
+      !t || (p.titulo+" "+a.nome+" "+a.info).toLowerCase().includes(t));
+    if(!lista.length) return "";
+    total += lista.length;
+    return `<section>
+      <h2>${esc(p.titulo)}</h2>
+      ${p.descricao?`<p class="desc">${esc(p.descricao)}</p>`:""}
+      <div class="files">${lista.map(a=>`
+        <div class="file">
+          <div><div class="name">${esc(a.nome)}</div>${a.info?`<div class="meta">${esc(a.info)}</div>`:""}</div>
+          ${a.url
+            ? `<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener">Baixar</a>`
+            : `<span class="btn off">Em breve</span>`}
+        </div>`).join("")}
+      </div>
+    </section>`;
+  }).join("");
+  empty.style.display = total ? "none" : "block";
+}
+q.addEventListener("input",()=>render(q.value));
+render("");
+</script>
+</body>
+</html>
